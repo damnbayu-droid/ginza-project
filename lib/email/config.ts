@@ -10,17 +10,14 @@ import { SITE_ADDRESS_FULL, SITE_MAIN_EMAIL } from "@/lib/site-info";
 
 export const EMAIL_DOMAIN = "mongondowpedia.com";
 
-/** Owner/Admin penerima terusan semua email domain (permintaan Boss Bayu 19 Des 2026). */
-const DEFAULT_FORWARD_TO = ["damnbayu@gmail.com", "indonesianvisas@gmail.com"];
-
-/** Penerima terusan: default di atas + tambahan dari env FORWARD_EMAIL_TO (koma). */
-export const OWNER_FORWARD_TO: string[] = Array.from(
-  new Set(
-    [...DEFAULT_FORWARD_TO, ...(process.env.FORWARD_EMAIL_TO || "").split(",")]
-      .map((e) => e.trim().toLowerCase())
-      .filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && !e.endsWith(`@${EMAIL_DOMAIN}`))
-  )
-);
+/**
+ * Owner/Admin penerima terusan SEMUA email domain + formulir kontak.
+ * Keputusan Boss Bayu 19 Des 2026: HANYA dua alamat ini (cvtunasraya@ dikeluarkan).
+ * Sengaja dikunci di kode — env lama FORWARD_EMAIL_TO tidak dipakai lagi supaya
+ * nilai lama di Vercel tidak diam-diam menambah penerima. Ubah di sini DAN di
+ * variabel FORWARD_TO Worker Cloudflare (cloudflare/email-worker) bila berubah.
+ */
+export const OWNER_FORWARD_TO: string[] = ["damnbayu@gmail.com", "indonesianvisas@gmail.com"];
 
 /** Pengirim email sistem (reset password, auto-reply, notifikasi). */
 export const SYSTEM_FROM_ADDRESS = `noreply@${EMAIL_DOMAIN}`;
@@ -40,7 +37,7 @@ export const DEFAULT_ALIASES = [
 
 export const DEFAULT_DISPLAY_NAME = "MongondowPedia";
 
-export const DEFAULT_SIGNATURE_HTML = `<p style="margin:0;color:#64748b;font-size:13px;line-height:1.5">--<br><strong style="color:#0f172a">MongondowPedia</strong><br>Portal Kebudayaan &amp; Bahasa Bolaang Mongondow Raya<br>${SITE_ADDRESS_FULL}<br><a href="https://mongondowpedia.com" style="color:#2563eb">mongondowpedia.com</a> · ${SITE_MAIN_EMAIL}</p>`;
+export const DEFAULT_SIGNATURE_HTML = `<p style="margin:0;color:#64748b;font-size:13px;line-height:1.5"><strong style="color:#0f172a">MongondowPedia</strong><br>Portal Kebudayaan &amp; Bahasa Bolaang Mongondow Raya<br>${SITE_ADDRESS_FULL}<br><a href="https://mongondowpedia.com" style="color:#2563eb">mongondowpedia.com</a> · ${SITE_MAIN_EMAIL}</p>`;
 
 export const EMAIL_ATTACHMENT_BUCKET = "email-attachments";
 

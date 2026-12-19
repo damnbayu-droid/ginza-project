@@ -1,4 +1,4 @@
-import { SITE_ADDRESS, SITE_MAIN_EMAIL } from "@/lib/site-info";
+import { SITE_ADDRESS, SITE_GEO_POSITION, SITE_MAIN_EMAIL } from "@/lib/site-info";
 import type { Metadata } from "next";
 import "./globals.css";
 import GlobalClickFeedback from "@/components/GlobalClickFeedback";
@@ -60,6 +60,13 @@ export const metadata: Metadata = {
   authors: [{ name: "MongondowPedia Team", url: "https://mongondowpedia.com" }],
   creator: "MyAI OS — PT Indonesian Visas Agency",
   publisher: "PT Indonesian Visas Agency",
+  // Lokasi kanonik (titik Google Maps, pusat Kotabunan) utk mesin pencari lokal
+  other: {
+    "geo.region": SITE_ADDRESS.regionCode,
+    "geo.placename": `${SITE_ADDRESS.locality}, ${SITE_ADDRESS.regency}`,
+    "geo.position": SITE_GEO_POSITION,
+    ICBM: `${SITE_ADDRESS.geo.latitude}, ${SITE_ADDRESS.geo.longitude}`,
+  },
   robots: {
     index: true,
     follow: true,
@@ -167,15 +174,20 @@ const organizationJsonLd = {
   "email": SITE_MAIN_EMAIL,
   "address": {
     "@type": "PostalAddress",
-    "streetAddress": `${SITE_ADDRESS.village}, ${SITE_ADDRESS.district}`,
-    "addressLocality": SITE_ADDRESS.regency,
+    "addressLocality": SITE_ADDRESS.locality,
     "addressRegion": SITE_ADDRESS.province,
     "addressCountry": SITE_ADDRESS.countryCode,
   },
   "location": {
     "@type": "Place",
-    "name": SITE_ADDRESS.placeName,
-    "hasMap": SITE_ADDRESS.mapsUrl,
+    "name": `${SITE_ADDRESS.placeName} — ${SITE_ADDRESS.locality}`,
+    "hasMap": SITE_ADDRESS.mapsCanonicalUrl,
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": SITE_ADDRESS.locality,
+      "addressRegion": SITE_ADDRESS.province,
+      "addressCountry": SITE_ADDRESS.countryCode,
+    },
     "geo": { "@type": "GeoCoordinates", ...SITE_ADDRESS.geo },
   },
   "areaServed": {

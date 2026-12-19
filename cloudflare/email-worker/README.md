@@ -35,7 +35,7 @@ pengirim ──► Cloudflare Email Routing (catch-all)
 
 ## Catatan
 
-- Mengubah daftar penerima: Variable `FORWARD_TO` (dipisah koma) di Worker.
+- Mengubah daftar penerima: Variable `FORWARD_TO` (dipisah koma) di Worker **dan** `OWNER_FORWARD_TO` di `lib/email/config.ts` (harus sama; bila berbeda, server mengirim salinan cadangan via Resend ke alamat yang tidak diteruskan Worker).
   Server juga memastikan dua alamat owner/admin selalu menerima (cadangan Resend).
 - Email > 4 MB: Email Master menyimpan bagian awalnya saja (ditandai "dipotong");
   versi utuh + lampiran tetap ada di Gmail.

@@ -187,7 +187,7 @@ export default function EmailSettingsView({
           </ul>
           <p className="text-xs text-bento-text-secondary leading-relaxed">
             Diteruskan langsung oleh Cloudflare Worker sebelum disimpan di sini. Bila penerusan Cloudflare gagal, server
-            mengirim salinan cadangan lewat Resend. Daftar ini diatur di server (tambahan lewat env <code>FORWARD_EMAIL_TO</code>);
+            mengirim salinan cadangan lewat Resend. Daftar ini dikunci di kode (<code>lib/email/config.ts</code>) dan variabel <code>FORWARD_TO</code> Worker;
             alamat baru juga wajib diverifikasi di Cloudflare → Email Routing → Destination addresses.
           </p>
         </Section>
