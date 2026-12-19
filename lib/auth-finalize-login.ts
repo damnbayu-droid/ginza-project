@@ -55,6 +55,19 @@ export async function finalizeOAuthLogin(
         }
       }
 
+      // Tabel profiles cuma menerima 'user' | 'verificator' | 'admin'
+      // (constraint profiles_role_check). Dulu role 'owner' ditulis apa adanya
+      // -> update/insert GAGAL diam-diam & owner tercatat 'user' di profil.
+      // owner/developer disimpan sbg 'admin', sama dgn pemetaan jalur JWT di
+      // getCurrentUserProfile(). userRole asli tetap dipakai utk redirect &
+      // cookie myai_session di bawah.
+      const profileRole =
+        userRole === "owner" || userRole === "developer"
+          ? "admin"
+          : ["user", "verificator", "admin"].includes(userRole)
+            ? userRole
+            : "user";
+
       // Cek dulu apakah profil sudah ada -- KALAU SUDAH, jangan timpa
       // display_name/avatar_url dgn data Google setiap login. Sebelumnya
       // upsert tanpa cek ini bikin foto & nama custom yg user simpan di
@@ -66,18 +79,19 @@ export async function finalizeOAuthLogin(
         .eq("id", user.id)
         .maybeSingle();
 
-      if (existingProfile) {
-        await supabaseAdmin
-          .from("profiles")
-          .update({ role: userRole, updated_at: new Date().toISOString() })
-          .eq("id", user.id);
-      } else {
-        await supabaseAdmin.from("profiles").insert({
-          id: user.id,
-          display_name: displayName,
-          avatar_url: avatarUrl,
-          role: userRole,
-        });
+      const { error: profileError } = existingProfile
+        ? await supabaseAdmin
+            .from("profiles")
+            .update({ role: profileRole, updated_at: new Date().toISOString() })
+            .eq("id", user.id)
+        : await supabaseAdmin.from("profiles").insert({
+            id: user.id,
+            display_name: displayName,
+            avatar_url: avatarUrl,
+            role: profileRole,
+          });
+      if (profileError) {
+        console.warn("[auth/finalize] Gagal tulis profiles:", profileError.message);
       }
     } catch (e) {
       console.warn("[auth/finalize] Gagal sync profiles:", e);

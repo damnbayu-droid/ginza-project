@@ -18,9 +18,10 @@ import MetricsPanel from "@/components/dashboard/panels/MetricsPanel";
 import AiMasterPanel from "@/components/dashboard/panels/AiMasterPanel";
 import LogsPanel from "@/components/dashboard/panels/LogsPanel";
 import ArtikelManagementPanel from "@/components/dashboard/panels/ArtikelManagementPanel";
+import EmailMasterPanel from "@/components/dashboard/panels/EmailMasterPanel";
 
 export type AdminPanelKey =
-  | "overview" | "messages" | "feedback" | "users" | "verificators" | "kamus" | "knowledge"
+  | "overview" | "email-master" | "messages" | "feedback" | "users" | "verificators" | "kamus" | "knowledge"
   | "aksara" | "contributions" | "knowledge-candidates" | "articles" | "metrics" | "ai-master" | "logs";
 
 interface DashboardProps {
@@ -57,6 +58,7 @@ export default function Dashboard({ adminEmail }: DashboardProps) {
   function renderPanel() {
     switch (activePanel) {
       case "overview": return <OverviewPanel onNavigate={setActivePanel} />;
+      case "email-master": return <EmailMasterPanel />;
       case "messages": return <MessagesPanel />;
       case "feedback": return <FeedbackPanel />;
       case "users": return <UserManagementPanel />;

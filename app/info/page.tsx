@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import ContactModal from "@/components/ContactModal";
+import { SITE_ADDRESS, SITE_ADDRESS_FULL } from "@/lib/site-info";
 import {
   BookOpen,
   Languages,
@@ -157,14 +158,14 @@ export default function InfoPage() {
             <span className="text-blue-400">Info</span>
             <span className="text-gray-600 hidden sm:inline">•</span>
             <a
-              href="https://maps.app.goo.gl/Gznpt6NtqFNLxE4F8"
+              href={SITE_ADDRESS.mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1.5 text-gray-400 hover:text-cyan-400 transition-colors bg-[#111318] px-2.5 py-1 rounded-lg border border-[#232733]"
               title="Buka Peta Lokasi"
             >
               <MapPin className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-              <span>Kotabunan, Jl. Tangkudegan</span>
+              <span title={SITE_ADDRESS_FULL}>{SITE_ADDRESS.short}</span>
               <ExternalLink className="w-3 h-3 text-gray-500" />
             </a>
           </div>

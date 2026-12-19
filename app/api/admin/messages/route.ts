@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "@/lib/auth";
+import { requireAdmin } from "@/lib/admin-guard";
 import { listContactMessages, updateContactMessageStatus } from "@/lib/ginza-db";
 
 export async function GET(req: NextRequest) {
   try {
-    const session = await getServerSession();
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    // Hanya owner (dulu cukup "sudah login" -> user biasa pun bisa baca)
+    const { error: authError } = await requireAdmin(req);
+    if (authError) return authError;
 
     const url = new URL(req.url);
     const status = url.searchParams.get("status") || undefined;
@@ -21,10 +20,9 @@ export async function GET(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const session = await getServerSession();
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    // Hanya owner (dulu cukup "sudah login" -> user biasa pun bisa baca)
+    const { error: authError } = await requireAdmin(req);
+    if (authError) return authError;
 
     const { id, status } = await req.json();
 

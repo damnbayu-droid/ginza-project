@@ -1,3 +1,4 @@
+import { systemFrom } from "@/lib/email/config";
 import { NextRequest, NextResponse } from "next/server";
 import { renderEmailHtml } from "@/lib/email-templates";
 import { randomBytes } from "crypto";
@@ -86,21 +87,18 @@ export async function POST(req: NextRequest) {
           footerNote: "MongondowPedia Security • System Auth"
         });
 
-        let sendRes = await resend.emails.send({
-          from: "MongondowPedia Auth <onboarding@resend.dev>",
+        const sendRes = await resend.emails.send({
+          // Domain sendiri (terverifikasi di Resend). onboarding@resend.dev
+          // hanya bisa mengirim ke pemilik akun Resend -> email reset ke user
+          // biasa dulu tidak pernah sampai.
+          from: systemFrom("MongondowPedia Auth"),
           to: [inputEmail],
           subject: "Instruksi Pemulihan Password — MongondowPedia",
           html: resetEmailHtml,
         });
 
-        // Fallback for Resend test mode recipient limits
-        if (sendRes.error && sendRes.error.message?.includes("testing emails")) {
-          await resend.emails.send({
-            from: "MongondowPedia Auth <onboarding@resend.dev>",
-            to: ["cvtunasraya@gmail.com"],
-            subject: `[Reset Password Request] untuk ${inputEmail}`,
-            html: resetEmailHtml,
-          });
+        if (sendRes.error) {
+          console.warn("[auth/forgot-password] Resend menolak:", sendRes.error.message);
         }
       } catch (emailErr) {
         console.warn("[auth/forgot-password] Resend email dispatch warning:", emailErr);

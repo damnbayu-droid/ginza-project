@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import ContactModal from "@/components/ContactModal";
+import { SITE_ADDRESS, SITE_ADDRESS_FULL } from "@/lib/site-info";
 import {
   FileText,
   Building2,
@@ -818,13 +819,13 @@ export default function ProposalPage() {
             </button>
 
             <a
-              href="https://maps.app.goo.gl/Gznpt6NtqFNLxE4F8"
+              href={SITE_ADDRESS.mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="py-2 px-3.5 rounded-xl bg-[#181B26] border border-[#282D3F] text-rose-300 hover:border-rose-500 transition-all flex items-center gap-2 print:bg-gray-100 print:border-gray-300 print:text-black print:text-[8.5pt]"
             >
               <MapPin className="w-3.5 h-3.5" />
-              <span>Kotabunan, Jl. Tangkudegan</span>
+              <span title={SITE_ADDRESS_FULL}>{SITE_ADDRESS.short}</span>
             </a>
           </div>
         </div>

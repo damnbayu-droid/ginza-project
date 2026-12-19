@@ -1,3 +1,4 @@
+import { SITE_ADDRESS, SITE_MAIN_EMAIL } from "@/lib/site-info";
 import type { Metadata } from "next";
 import "./globals.css";
 import GlobalClickFeedback from "@/components/GlobalClickFeedback";
@@ -163,6 +164,20 @@ const organizationJsonLd = {
   "description": "MongondowPedia adalah platform ensiklopedia digital dan portal informasi terpadu tentang sejarah, bahasa Mongondow, aksara, adat-istiadat, dan kebudayaan Bolaang Mongondow Raya (BMR). Didukung oleh asisten AI Bogani AI (Abo') melalui MyAI OS.",
   "parentOrganization": { "@id": "https://indonesianvisas.com/#organization" },
   "foundingDate": "2024",
+  "email": SITE_MAIN_EMAIL,
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": `${SITE_ADDRESS.village}, ${SITE_ADDRESS.district}`,
+    "addressLocality": SITE_ADDRESS.regency,
+    "addressRegion": SITE_ADDRESS.province,
+    "addressCountry": SITE_ADDRESS.countryCode,
+  },
+  "location": {
+    "@type": "Place",
+    "name": SITE_ADDRESS.placeName,
+    "hasMap": SITE_ADDRESS.mapsUrl,
+    "geo": { "@type": "GeoCoordinates", ...SITE_ADDRESS.geo },
+  },
   "areaServed": {
     "@type": "AdministrativeArea",
     "name": "Bolaang Mongondow Raya, Sulawesi Utara, Indonesia",

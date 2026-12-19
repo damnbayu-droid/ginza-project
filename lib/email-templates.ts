@@ -1,3 +1,5 @@
+import { SITE_ADDRESS_FULL } from "@/lib/site-info";
+
 /**
  * Shared Premium HTML Email Templates for MongondowPedia & Bogani AI (myai.nexus)
  */
@@ -76,6 +78,9 @@ export function renderEmailHtml({ title, badge, bodyContent, actionButton, foote
                 <td style="padding: 20px 32px; background-color: #0b0c10; border-top: 1px solid #1a1d28; text-align: center;">
                   <p style="margin: 0 0 6px 0; font-size: 12px; color: #94a3b8;">
                     ${footerNote || "Portal Ensiklopedia & Pengetahuan Kebudayaan Bolaang Mongondow Raya"}
+                  </p>
+                  <p style="margin: 0 0 6px 0; font-size: 11px; color: #64748b;">
+                    ${SITE_ADDRESS_FULL}
                   </p>
                   <p style="margin: 0; font-size: 11px; color: #64748b; font-family: monospace;">
                     © 2026 MongondowPedia Inc. • Powered by <a href="https://myai.nexus" target="_blank" style="color: #38bdf8; text-decoration: none; font-weight: bold;">myai.nexus</a>

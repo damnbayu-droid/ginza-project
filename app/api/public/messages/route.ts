@@ -4,10 +4,11 @@ import { createContactMessage } from "@/lib/ginza-db";
 import { checkRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 
 import { renderEmailHtml } from "@/lib/email-templates";
+import { OWNER_FORWARD_TO, escapeHtml, systemFrom } from "@/lib/email/config";
+import { recordContactFormMessage } from "@/lib/email/send";
+import { SITE_MAIN_EMAIL } from "@/lib/site-info";
 
 const resendApiKey = process.env.RESEND_API_KEY || "";
-const forwardEmailTo = process.env.FORWARD_EMAIL_TO || "indonesianvisas@gmail.com";
-const developerEmail = process.env.DEVELOPER_EMAIL || "developer@mongondowpedia.com";
 
 const resend = resendApiKey ? new Resend(resendApiKey) : null;
 
@@ -34,51 +35,50 @@ export async function POST(req: NextRequest) {
     }
 
     let resendId: string | undefined = undefined;
+    let forwardedTo: string[] = [];
+    // Input pengunjung di-escape sebelum masuk HTML email (cegah sisipan HTML/link palsu)
+    const safe = {
+      name: escapeHtml(name),
+      email: escapeHtml(email),
+      whatsapp: escapeHtml(whatsapp || "-"),
+      message: escapeHtml(message),
+    };
 
-    // Forward email via Resend if API key is provided
+    // Teruskan ke Owner/Admin via Resend (domain mongondowpedia.com terverifikasi)
     if (resend) {
       try {
-        const recipients = [forwardEmailTo, developerEmail, "cvtunasraya@gmail.com"].filter(
-          (item, pos, self) => self.indexOf(item) === pos
-        );
+        const recipients = OWNER_FORWARD_TO;
 
         const adminEmailHtml = renderEmailHtml({
-          title: `Pesan Masuk Baru dari ${name}`,
+          title: `Pesan Masuk Baru dari ${safe.name}`,
           badge: "Pesan Masuk",
           bodyContent: `
             <div style="background-color: #161822; border: 1px solid #232736; border-radius: 12px; padding: 16px; margin-bottom: 16px;">
-              <p style="margin: 4px 0;"><strong>Nama:</strong> ${name}</p>
-              <p style="margin: 4px 0;"><strong>Email:</strong> <a href="mailto:${email}" style="color: #38bdf8;">${email}</a></p>
-              <p style="margin: 4px 0;"><strong>WhatsApp:</strong> ${whatsapp || '-'}</p>
+              <p style="margin: 4px 0;"><strong>Nama:</strong> ${safe.name}</p>
+              <p style="margin: 4px 0;"><strong>Email:</strong> <a href="mailto:${safe.email}" style="color: #38bdf8;">${safe.email}</a></p>
+              <p style="margin: 4px 0;"><strong>WhatsApp:</strong> ${safe.whatsapp}</p>
             </div>
             <div style="background-color: #12141d; border: 1px solid #202433; border-radius: 12px; padding: 16px;">
               <h4 style="margin-top: 0; color: #34d399;">Isi Pesan:</h4>
-              <p style="white-space: pre-wrap; font-size: 14px; color: #e2e8f0; line-height: 1.6;">${message}</p>
+              <p style="white-space: pre-wrap; font-size: 14px; color: #e2e8f0; line-height: 1.6;">${safe.message}</p>
             </div>
           `,
-          footerNote: `Diteruskan ke indonesianvisas@gmail.com & developer@mongondowpedia.com`
+          footerNote: `Diteruskan ke ${recipients.join(" & ")} • juga tersimpan di Admin Dashboard → Email Master`
         });
 
-        let resendResponse = await resend.emails.send({
-          from: "MongondowPedia Contact <onboarding@resend.dev>",
+        const resendResponse = await resend.emails.send({
+          from: systemFrom("MongondowPedia Contact"),
           to: recipients,
-          subject: `[Pesan Masuk MongondowPedia] dari ${name}`,
+          subject: `[Pesan Masuk MongondowPedia] dari ${String(name).slice(0, 80)}`,
           replyTo: email,
           html: adminEmailHtml,
         });
-
-        // Fallback for Resend test mode before domain verification at resend.com/domains
-        if (resendResponse.error && resendResponse.error.message?.includes("testing emails")) {
-          resendResponse = await resend.emails.send({
-            from: "MongondowPedia Contact <onboarding@resend.dev>",
-            to: ["cvtunasraya@gmail.com"],
-            subject: `[Pesan Masuk Testing] dari ${name}`,
-            replyTo: email,
-            html: adminEmailHtml,
-          });
+        if (resendResponse.error) {
+          console.warn("[public/messages] Resend menolak:", resendResponse.error.message);
+        } else {
+          resendId = resendResponse.data?.id;
+          forwardedTo = recipients;
         }
-
-        resendId = resendResponse.data?.id;
 
         // Auto-reply confirmation email to the sender
         try {
@@ -86,19 +86,20 @@ export async function POST(req: NextRequest) {
             title: `Pesan Anda Telah Kami Terima!`,
             badge: "Konfirmasi Pesan",
             bodyContent: `
-              <p>Halo <strong>${name}</strong>,</p>
+              <p>Halo <strong>${safe.name}</strong>,</p>
               <p>Terima kasih telah menghubungi <strong>MongondowPedia & Bogani AI</strong>. Pesan Anda telah berhasil diterima oleh Tim Pengembang kami.</p>
               <div style="background-color: #161822; border: 1px solid #232736; border-radius: 12px; padding: 16px; margin: 16px 0;">
                 <p style="margin: 0 0 6px 0; font-size: 12px; color: #94a3b8; font-weight: bold;">Ringkasan Pesan Anda:</p>
-                <p style="margin: 0; white-space: pre-wrap; font-size: 13px; color: #cbd5e1; font-style: italic;">"${message}"</p>
+                <p style="margin: 0; white-space: pre-wrap; font-size: 13px; color: #cbd5e1; font-style: italic;">"${safe.message}"</p>
               </div>
-              <p>Tim kami akan segera meninjau dan merespons pesan Anda melalui email (<strong>${email}</strong>) atau nomor WhatsApp yang Anda cantumkan.</p>
+              <p>Tim kami akan segera meninjau dan merespons pesan Anda melalui email (<strong>${safe.email}</strong>) atau nomor WhatsApp yang Anda cantumkan.</p>
             `,
             footerNote: "MongondowPedia — Portal Kebudayaan & Bahasa Bolaang Mongondow Raya"
           });
 
           await resend.emails.send({
-            from: "MongondowPedia Support <onboarding@resend.dev>",
+            from: systemFrom("MongondowPedia Support"),
+            replyTo: SITE_MAIN_EMAIL,
             to: [email],
             subject: `Pesan Anda Telah Diterima — MongondowPedia`,
             html: autoReplyHtml,
@@ -118,7 +119,17 @@ export async function POST(req: NextRequest) {
       whatsapp: whatsapp?.trim() || undefined,
       message: message.trim(),
       resendId,
-      forwardedTo: forwardEmailTo,
+      forwardedTo: forwardedTo.join(", ") || undefined,
+    });
+
+    // Juga masuk Email Master supaya bisa dibalas langsung dari dashboard
+    await recordContactFormMessage({
+      name: name.trim(),
+      email: email.trim(),
+      whatsapp: whatsapp?.trim() || undefined,
+      message: message.trim(),
+      mailbox: SITE_MAIN_EMAIL,
+      forwardedTo,
     });
 
     return NextResponse.json({
