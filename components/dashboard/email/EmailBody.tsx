@@ -58,31 +58,33 @@ export default function EmailBody({
   a{color:#2563eb}
   blockquote{margin:0 0 0 .8ex;border-left:3px solid #cbd5e1;padding-left:1ex;color:#475569}
   ${showQuotes ? "" : ".gmail_quote,.yahoo_quoted,blockquote[type=cite],.moz-cite-prefix{display:none!important}"}
+  ${allowImages ? "" : 'img[src^="http"]:not([src*=".supabase.co/"]){visibility:hidden!important}'}
 </style></head><body>${body}</body></html>`;
   }, [body, allowImages, showQuotes]);
 
-  useEffect(() => {
+  const roRef = useRef<ResizeObserver | null>(null);
+  useEffect(() => () => roRef.current?.disconnect(), []);
+
+  // Dipasang lewat prop onLoad (bukan addEventListener di effect): srcDoc bisa
+  // selesai dimuat sebelum effect jalan sehingga event load terlewat.
+  const onFrameLoad = () => {
     const frame = frameRef.current;
-    if (!frame) return;
-    let ro: ResizeObserver | null = null;
+    const doc = frame?.contentDocument;
+    if (!doc?.body) return;
     const measure = () => {
-      const doc = frame.contentDocument;
-      if (doc?.documentElement) setHeight(Math.min(Math.max(doc.documentElement.scrollHeight, 80), 20000));
+      // body (margin 0) mengikuti tinggi isi, jadi bisa menyusut lagi saat kutipan disembunyikan
+      const h = Math.ceil(Math.max(doc.body.scrollHeight, doc.body.getBoundingClientRect().height));
+      setHeight(Math.min(Math.max(h + 2, 60), 20000));
     };
-    const onLoad = () => {
-      measure();
-      const doc = frame.contentDocument;
-      if (doc?.body && typeof ResizeObserver !== "undefined") {
-        ro = new ResizeObserver(measure);
-        ro.observe(doc.body);
-      }
-    };
-    frame.addEventListener("load", onLoad);
-    return () => {
-      frame.removeEventListener("load", onLoad);
-      ro?.disconnect();
-    };
-  }, [srcDoc]);
+    measure();
+    roRef.current?.disconnect();
+    if (typeof ResizeObserver !== "undefined") {
+      roRef.current = new ResizeObserver(measure);
+      roRef.current.observe(doc.body);
+    }
+    // gambar yang selesai dimuat belakangan mengubah tinggi
+    doc.querySelectorAll("img").forEach((img) => img.addEventListener("load", measure, { once: true }));
+  };
 
   return (
     <div className="space-y-2">
@@ -115,6 +117,8 @@ export default function EmailBody({
         title="Isi email"
         sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
         srcDoc={srcDoc}
+        onLoad={onFrameLoad}
+        scrolling="no"
         style={{ height }}
         className="w-full rounded-xl border border-bento-border bg-white"
       />

@@ -734,7 +734,7 @@ export default function EmailMasterPanel() {
       {replyTarget && detail.message.folder !== "scheduled" && (
         <div className="flex flex-wrap gap-2 pt-1">
           <ActionBtn icon={Reply} label="Balas" onClick={() => compose("reply", replyTarget)} />
-          {replyTarget.to_addresses.length + replyTarget.cc_addresses.length > 1 && (
+          {[...replyTarget.to_addresses, ...replyTarget.cc_addresses].filter((x) => !x.address.toLowerCase().endsWith("@mongondowpedia.com")).length > (replyTarget.direction === "outbound" ? 1 : 0) && (
             <ActionBtn icon={ReplyAll} label="Balas semua" onClick={() => compose("replyAll", replyTarget)} />
           )}
           <ActionBtn icon={Forward} label="Teruskan" onClick={() => compose("forward", replyTarget)} />

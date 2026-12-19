@@ -594,7 +594,7 @@ export default function Composer({
 
               {scheduleOpen && (
                 <div className="absolute bottom-full left-3 mb-2 z-30 w-72 rounded-xl border border-bento-border bg-bento-surface shadow-2xl p-2">
-                  <p className="px-2 py-1 text-xs font-semibold text-bento-text-secondary">Jadwalkan kirim (WITA/zona waktu perangkat)</p>
+                  <p className="px-2 py-1 text-xs font-semibold text-bento-text-secondary">Jadwalkan kirim (zona waktu perangkat ini)</p>
                   {scheduleOptions.map((o) => (
                     <button
                       key={o.label}
