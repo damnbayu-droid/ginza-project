@@ -8,6 +8,7 @@ const PUBLIC_PATHS = [
   "/login",
   "/akun",
   "/auth/callback",
+  "/auth/google",
   "/u",
   "/verifikator",
   "/dashboard",

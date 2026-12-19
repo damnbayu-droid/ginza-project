@@ -143,19 +143,9 @@ export default function LoginModal({ isOpen, onClose, onSuccess }: LoginModalPro
     setError("");
     setMessage("");
     if (provider === 'google') {
-      if (supabaseClient) {
-        const { error: oauthError } = await supabaseClient.auth.signInWithOAuth({
-          provider: 'google',
-          options: {
-            redirectTo: `${window.location.origin}/auth/callback`,
-          },
-        });
-        if (oauthError) {
-          setError(`Gagal terhubung ke Google: ${oauthError.message}`);
-        }
-      } else {
-        setError("Supabase Client belum terkonfigurasi pada browser.");
-      }
+      // Login Google lewat server sendiri (/auth/google) supaya layar Google
+      // menampilkan mongondowpedia.com, bukan <project>.supabase.co.
+      window.location.assign("/auth/google");
     } else {
       setOauthNotice("Maaf Integrasi Facebook sedang dalam proses penyiapan");
     }

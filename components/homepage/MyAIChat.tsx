@@ -875,7 +875,10 @@ export default function MyAIChat({
 
       {!hasMessages && !isMobileQuickMenuOpen && (
         <p className="text-[10px] sm:text-[11px] text-gray-500 text-center px-4 font-sans shrink-0 transition-opacity duration-200" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 1rem))' }}>
-          (Ginza Project) MongondowPedia Inc. All rights reserved.
+          (Ginza Project) MongondowPedia Inc. All rights reserved.{" "}
+          <Link href="/privacy" className="underline underline-offset-2 hover:text-gray-300">Kebijakan Privasi</Link>
+          {" · "}
+          <Link href="/terms" className="underline underline-offset-2 hover:text-gray-300">Ketentuan Layanan</Link>
         </p>
       )}
 
